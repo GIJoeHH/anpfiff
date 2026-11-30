@@ -1,5 +1,5 @@
 /* ANPFIFF! – Service Worker für den Offline-Betrieb (automatisch erzeugt von web/deploy.sh, nicht von Hand ändern) */
-const VERSION = '927bf9b807';
+const VERSION = '27ac9e0283';
 const CACHE = 'anpfiff-' + VERSION;
 const MEDIA_CACHE = 'anpfiff-media';
 const CORE = [
@@ -401,16 +401,21 @@ async function loadMedia(path, mc) {
   if (await mc.match(key)) return;
   try { const r = await fetch(new Request(path, { cache: 'reload' })); if (r.ok) await mc.put(key, r); } catch (err) {}
 }
+// Installation lädt nur den Programmcode (wenige MB) – so klappt das Update auch bei schwacher Verbindung schnell.
+// Bilder kommen danach im Hintergrund (warmMedia) bzw. beim ersten Anzeigen.
 self.addEventListener('install', e => {
-  e.waitUntil((async () => {
-    const c = await caches.open(CACHE);
-    await c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })));
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))));
+});
+let warming = null;
+function warmMedia() {
+  if (!warming) warming = (async () => {
     const mc = await caches.open(MEDIA_CACHE), todo = Object.keys(MEDIA);
     const worker = async () => { while (todo.length) await loadMedia(todo.shift(), mc); };
-    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
-    await self.skipWaiting();
-  })());
-});
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  })().catch(() => {}).then(() => { warming = null; });
+  return warming;
+}
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
@@ -427,6 +432,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;            // z. B. Tesseract (OCR) direkt aus dem Netz
   if (url.pathname.endsWith('/version.json')) return;
   const path = rel(url);
+  if (req.mode === 'navigate') e.waitUntil(warmMedia()); // fehlende Bilder im Hintergrund nachladen (für den Offline-Betrieb)
   if (MEDIA[path]) {
     e.respondWith(caches.open(MEDIA_CACHE).then(async mc => {
       const key = mediaKey(path), hit = await mc.match(key);
