@@ -1,5 +1,5 @@
 /* ANPFIFF! – Service Worker für den Offline-Betrieb (automatisch erzeugt von web/deploy.sh, nicht von Hand ändern) */
-const VERSION = '43190149cc';
+const VERSION = 'b5ff4d29ad';
 const CACHE = 'anpfiff-' + VERSION;
 const MEDIA_CACHE = 'anpfiff-media';
 const CORE = [
@@ -104,8 +104,6 @@ const MEDIA = {
   './img/events/ev_contract_signing_01.jpg': '694adde1c677',
   './img/events/ev_fanclub_meeting_01.jpg': 'e36034758a02',
   './img/events/ev_fanclub_meeting_01.webp': '73cdcb772b89',
-  './img/events/ev_first_date_01.avif': 'df605858d5b1',
-  './img/events/ev_first_date_01.jpg': '715abeb7329b',
   './img/events/ev_locker_down_01.avif': 'bc19da4e40dd',
   './img/events/ev_locker_down_01.jpg': '145e798731b1',
   './img/events/ev_press_conference_01.jpg': 'a71b86c8235b',
