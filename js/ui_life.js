@@ -143,7 +143,7 @@
         '<div class="lf-stage">' + L.STAGES.slice(1).map(function (s, i) { return '<span class="' + (i + 1 === pt.stage ? 'on' : i + 1 < pt.stage ? 'done' : '') + '">' + esc(s) + '</span>'; }).join('') + '</div>' +
         '<table class="t small"><tr><td>Beziehung</td><td style="width:50%">' + bar(pt.v) + '</td><td class="num">' + Math.round(pt.v) + '</td></tr></table>' +
         (pt.crisis ? '<p class="small neg">' + U.lc('triangle-alert', 14) + ' Krise: ' + esc(fn(pt)) + ' fühlt sich vernachlässigt.</p>' : '') +
-        (lf.preg ? '<p class="small">🤰 Ihr erwartet ein Kind – noch etwa ' + Math.max(1, lf.preg.due - tick(st)) + ' Wochen.</p>' : '') +
+        (lf.preg ? '<p class="small">' + esc(R.fam && R.fam.pregInfo ? R.fam.pregInfo(st).txt : '🤰 Ihr erwartet ein Kind – noch etwa ' + Math.max(1, lf.preg.due - tick(st)) + ' Wochen.') + '</p>' : '') +
         '<p class="muted small">Wünscht sich ' + (pt.time >= 60 ? 'viel gemeinsame Zeit' : 'Verlässlichkeit') + ', Umzugsbereitschaft ' + (pt.move >= 60 ? 'hoch' : pt.move >= 35 ? 'mittel' : 'gering') + ', Kinderwunsch ' + (pt.kids >= 65 ? 'stark' : pt.kids >= 40 ? 'offen' : 'gering') + '.</p>' +
         '<div class="row" style="gap:6px;flex-wrap:wrap">' + btn('Date planen (1 Termin)', 'date', { ap: 1 }, 'primary') + btn('Gespräch führen', 'partner_talk', {}) + (pt.crisis ? btn('Krise ansprechen', 'partner_talk', { topic: 'crisis' }, 'danger') : '') + '</div></div>';
     } else {
@@ -162,6 +162,7 @@
     h += '<div class="panel"><h2>' + U.lc('users', 17) + ' Freunde</h2>' + (lf.friends.length ? lf.friends.map(function (f) { return '<div class="cx-row" style="margin-bottom:8px;align-items:center"><span class="cx-tile" style="--c:#a855f7">🤝</span><div style="flex:1"><b>' + esc(f.name) + '</b> <span class="muted small">' + esc(L.FRK[f.kind] || '') + '</span>' + bar(f.v) + '<div class="muted small">' + esc(f.note || '') + (f.v < 30 ? ' Ihr habt euch auseinandergelebt.' : '') + '</div></div>' + btn('Treffen', 'friend', { friend: f.id }) + '</div>'; }).join('') : '<p class="muted small">Noch keine engen Freunde.</p>') + '</div></div>';
     // Gedächtnis
     var pr = L.promises(st).slice(0, 10);
+    if (R.fam && R.fam.studyPanel && p && (st.pc.study || p.age >= 18)) h += '<div style="margin-top:14px">' + R.fam.studyPanel(st) + '</div>'; // Fernstudium sichtbar
     h += '<div class="panel" style="margin-top:14px"><h2>' + U.lc('bookmark', 17) + ' Was du gesagt und versprochen hast</h2>' + (pr.length ? '<ul class="small">' + pr.map(function (x) { return '<li><b>' + esc(x.txt) + '</b> <span class="muted">– ' + esc(x.who || '') + ', Saison ' + x.s + ', Woche ' + (x.w || 0) + '</span></li>'; }).join('') + '</ul><p class="muted small">Trainer, Presse, Fans und Familie greifen solche Aussagen später wieder auf.</p>' : '<p class="muted small">Noch keine Aussagen gespeichert.</p>') + '</div>';
     return h;
   };

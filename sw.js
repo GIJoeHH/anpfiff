@@ -1,5 +1,5 @@
 /* ANPFIFF! – Service Worker für den Offline-Betrieb (automatisch erzeugt von web/deploy.sh, nicht von Hand ändern) */
-const VERSION = '1c60638631';
+const VERSION = '59daf02235';
 const CACHE = 'anpfiff-' + VERSION;
 const MEDIA_CACHE = 'anpfiff-media';
 const CORE = [
@@ -11,6 +11,7 @@ const CORE = [
   './js/career_core.js',
   './js/career_dialogs.js',
   './js/career_events.js',
+  './js/career_family.js',
   './js/career_finadv.js',
   './js/career_finance.js',
   './js/career_life.js',
