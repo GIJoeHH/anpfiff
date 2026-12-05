@@ -178,7 +178,7 @@
   // Extratraining direkt erreichbar (ohne Umweg über das Trainingsgebäude)
   function trainBtns(st) {
     var c = C.club(st); if (!c || !L.BLD.training) return '';
-    return '<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="small"><b>' + U.lc('dumbbell', 14) + ' Extratraining:</b></span>' + L.BLD.training.acts.filter(function (a) { return a.ap && !a.dlg; }).map(function (a) { return '<button class="sm" data-act="pcBldAct" data-b="training" data-k="' + a.k + '" title="' + esc(a.d) + ' (1 Termin)">' + esc(a.n) + '</button>'; }).join('') + '</div>';
+    return '<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="small"><b>' + U.lc('dumbbell', 14) + ' Extraschicht diese Woche:</b> <span class="muted">je 1 freier Termin, zusätzlich zum Wochenplan</span></span>' + L.BLD.training.acts.filter(function (a) { if (!a.ap || a.dlg) return false; try { return !a.req || a.req(L.ctx(st)); } catch (er) { return true; } }).map(function (a) { return '<button class="sm" data-act="pcBldAct" data-b="training" data-k="' + a.k + '" title="' + esc(a.d) + ' (1 Termin)">' + esc(a.n) + '</button>'; }).join('') + '</div>';
   }
   U.trainBtns = trainBtns;
   // ---------- Vereinsgelände (vorhandene Einrichtungen, keine eigene Infrastruktur-Datenbank) ----------

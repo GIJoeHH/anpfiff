@@ -240,7 +240,7 @@
     if (!own || p.youth || p.contract > 2 || pc.trust < 30 || lc.dec === 'no' || pc.moving || pc.offers.some(function (o) { return o.renew; })) return;
     pc.offers.push({ id: 'own', clubId: own.id, renew: true, wage: Math.round(C.offerFair(st) * (0.9 + pc.trust / 500) / 1000) * 1000, years: p.age >= 31 ? 1 : R.randInt(2, 4) });
     pc.offerSeason = st.season + ':own'; fire('offers', st);
-    news(st, 'Verlängerungsangebot', own.name + ' möchte mit dir verlängern – siehe „Mein Spieler“.');
+    news(st, 'Verlängerungsangebot', own.name + ' möchte mit dir verlängern – siehe ' + (R.cx ? '„Berater & Verträge“' : '„Mein Spieler“') + '.');
   };
   C.offerTick = function (st) {
     var pc = st.pc, p = C.player(st); if (!p || (st.phase !== 'season' && st.phase !== 'winter')) return;
@@ -283,7 +283,7 @@
     }
     drop(); var o = C.offerFrom(st, c, l.gap, l.keen ? 1.05 : 1);
     chron(st, '📄', 'Vertragsangebot von ' + c.short, c.name + ' legt ein konkretes Angebot vor: ' + R.fmtMoney(o.wage) + '/Jahr, ' + o.years + ' Jahre' + (o.pre ? ', Vorvertrag zur Saison ' + T.joinLabel(o.at) : o.fee ? ', Ablöse ' + R.fmtMoney(o.fee) : ', ablösefrei') + (o.signOn ? ', Handgeld ' + R.fmtMoney(o.signOn) : '') + '.', 3);
-    news(st, 'Vertragsangebot von ' + c.short, c.name + ' bietet dir einen Vertrag an – siehe „Mein Spieler“.');
+    news(st, 'Vertragsangebot von ' + c.short, c.name + ' bietet dir einen Vertrag an – siehe ' + (R.cx ? '„Berater & Verträge“' : '„Mein Spieler“') + '.');
   };
   C.leadAnswer = function (st, e, cid) {
     var pc = st.pc, l = (pc.leads || []).filter(function (x) { return x.c === cid; })[0], c = st.clubs[cid]; if (!l || !c) return 'Okay.';
