@@ -292,7 +292,7 @@
     // Sport-Anlässe vormerken (Verletzung, Transfer, Vertragsende, Rückkehr)
     if (pl && pl.inj && !P.isOpen(p, 'inj')) { P.open(st, 'inj', { w0: pl.inj.weeks, type: pl.inj.type, stage: 0 }); }
     if (pl && P.isOpen(p, 'inj') && !pl.inj) { p.th.inj.d.back = t; P.close(st, 'inj', 'zurück'); P.open(st, 'injback'); }
-    if ((c.offers.length || c.moving) && !P.has(p, 'offer_s' + st.season) && !P.isOpen(p, 'offer')) P.open(st, 'offer', { told: false });
+    if (c.offers.length && !c.moving && !P.has(p, 'offer_s' + st.season) && !P.isOpen(p, 'offer')) P.open(st, 'offer', { told: false }); // nach der Unterschrift übernimmt das Gespräch „signed“ (bzw. keins, wenn vorher besprochen)
     if (c.moving && !P.isOpen(p, 'move') && !P.closed(p, 'move_' + st.season) && !p.moveTo) P.open(st, 'move', { to: pc.moving.to });
     if (p.moveTo && pl && pl.clubId === p.moveTo.club) { // Wechsel vollzogen: jetzt erst Umzug bzw. Fernbeziehung
       var mt = p.moveTo; delete p.moveTo;

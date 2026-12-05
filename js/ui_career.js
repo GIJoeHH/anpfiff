@@ -59,7 +59,7 @@
     var fx = (st.phase === 'season' || st.phase === 'preseason') && CM.fixture(st), sub = st.phase === 'seasonEnd' ? 'Neue Saison' : fx ? (CM.mode(st) === 'aus' ? 'Spieltag' : 'Zum Spiel') : 'Nächste Woche';
     if (U.pcm) sub = 'Zurück zum Spiel';
     el.innerHTML = '<div class="tb-club">' + (c ? U.crest(c, 40) : '') + '<div><div class="name">' + esc(W.playerName(p)) + '</div><div class="sub">' + esc(X.PHASES[pc.cx.phase] || '') + ' · ' + (c ? esc(c.short) : 'vereinslos') + ' · Saison ' + st.season + '/' + String(st.season + 1).slice(2) + '</div></div></div>' +
-      chip('trophy', 'Tabellenplatz', c && !p.youth && st.week > 0 && R.econ.leaguePos ? R.econ.leaguePos(st, c) + '. · ' + esc(D.leagueNames[c.league] || '') : '–') + // eigener Verein: Platz in der Liga
+      chip('trophy', 'Tabellenplatz', c && !p.youth && st.week > 0 && R.econ.leaguePos ? R.econ.leaguePos(st, c) + '.' + (pc.goal && pc.goal.s === st.season && pc.goal.club === c.id ? ' · Ziel ' + pc.goal.pos + '.' : ' · ' + esc(D.leagueNames[c.league] || '')) : '–') + // eigener Verein: Platz in der Liga
       chip('gauge', 'Stärke', p.ovr) + chip('calendar-days', S.isBreak(st) ? 'Woche' : 'Spieltag', S.calText(st, true)) + chip('handshake', 'Trainer', Math.round(pc.trust)) +
       '<div class="tb-chip tb-con" data-act="nav" data-s="pberater" style="cursor:pointer" title="Mein Vertrag – Details unter Berater & Verträge">' + U.lc('pen-line', 18) + '<div><span>Vertrag</span><b' + (!p.youth && (p.contract || 1) <= 1 ? ' class="neg"' : '') + '>' + conShort(st, p) + '</b></div></div>' +
       chip('activity', 'Form', (p.form || 6).toFixed(1).replace('.', ','), true) + chip('wallet', 'Nettovermögen', money(Math.round(PF.netWorth(st))), true) +
