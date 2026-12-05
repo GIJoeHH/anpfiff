@@ -523,6 +523,7 @@
     Object.keys(FX_N).forEach(function (f) { var v2 = cur.fx[f]; if (!v2) return; var good = f === 'inj' ? v2 < 0 : v2 > 0; (good ? plus : minus).push('<span class="fx-chip ' + (good ? 'ok' : 'bad') + '">' + U.lc(v2 > 0 ? 'trending-up' : 'trending-down', 13) + FX_N[f] + (Math.abs(v2) > 1 ? ' ++' : '') + '</span>'); });
     h += '<div class="panel tr-week"><div><h2>Wochenfokus: ' + cur.n + '</h2><p class="muted">' + esc(cur.d) + '</p><div class="fx-list">' + plus.join('') + minus.join('') + '</div></div><button class="primary" data-act="trPlanJump">Training planen ' + U.lc('chevron-right', 15) + '</button></div>';
     h += '<div id="trPlan">' + U.planPanel(st, c) + '</div>';
+    if (U.trainDevPanel) h += U.trainDevPanel(st, c);
     h += '<div class="sec-h">Trainingslager <span style="margin-left:auto">je Pause ein Lager, dauert eine Woche</span></div><div class="camp-cards">';
     var weeks = S.planWeeks(st), canPlan = S.planOwnerIsUser(st) && U.can('business') || st.manager.role === 'manager', plan = st.plan || {};
     var free = weeks.filter(function (w) { return !w.past && !w.cup && !plan[w.k]; })[0];
