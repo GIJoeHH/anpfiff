@@ -1,5 +1,5 @@
 /* ANPFIFF! – Service Worker für den Offline-Betrieb (automatisch erzeugt von web/deploy.sh, nicht von Hand ändern) */
-const VERSION = '42f02483e5';
+const VERSION = 'd1e7972f90';
 const CACHE = 'anpfiff-' + VERSION;
 const MEDIA_CACHE = 'anpfiff-media';
 const CORE = [
