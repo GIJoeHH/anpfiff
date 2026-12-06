@@ -93,7 +93,7 @@
     if (!p.clubId) return true;
     var from = st.clubs[p.clubId];
     if (club.league > from.league + 1 && p.ovr > 62) return false;
-    if (club.reputation + 25 < from.reputation && p.ovr > 70) return false;
+    if (club.reputation + T.STEP_DOWN < from.reputation && p.ovr > 70) return false;
     return true;
   };
   // Für den Nutzer erreichbar? (Wechselwille + Ablöse im Rahmen von Kontostand bzw. Transferbudget)
@@ -287,18 +287,19 @@
     var budget = Math.max(0, club.cash - income * 0.05) * 0.7;
     var wageRoom = wageBudget - wageBill;
     var targetMin = avgOvr - 2;
-    var cands = [];
+    var cands = [], coreOf = {};
     for (var id in st.players) {
       var p = st.players[id];
       if (p.pos !== weakest || p.youth || p.retired || p.clubId === club.id || p.reservedFor) continue;
       if (p.clubId && st.clubs[p.clubId].userControlled && !p.listed) continue;
-      if (p.ovr < targetMin || p.ovr > avgOvr + 12) continue;
+      if (p.ovr < targetMin || p.ovr > avgOvr + T.BUY_ABOVE) continue; // auch kleine Vereine landen mal einen Glücksgriff
       if (p.age > 32) continue;
       var fee = p.clubId ? T.askingPrice(st, p) * 0.95 : 0;
       var wage = W.fairWage(p) * ({ 1: 1.15, 2: 1, 3: 0.9 }[club.league]);
       if (fee > budget || wage > wageRoom + (squad.length > 22 ? 0 : wage * 0.5)) continue;
       if (!T.willingness(st, p, club)) continue;
       if (p.clubId && W.squad(st, p.clubId).length <= 18) continue;
+      if (p.clubId && !T.aiWillSell(st, p, club, coreOf)) continue;
       cands.push({ p: p, fee: fee, wage: wage, score: p.ovr + (p.pot - p.ovr) * 0.2 - fee / 2e6 });
       if (cands.length > 60) break;
     }
@@ -311,6 +312,18 @@
       return;
     }
     T.executeTransfer(st, c.p, club, R.round(c.fee, 5000), R.round(c.wage, 1000), R.randInt(2, 4));
+  };
+  // Stammkräfte (die besten 11) gibt ein KI-Verein nur ab, wenn er in Geldnot ist oder der Käufer mindestens
+  // ebenso groß ist (Reputation höchstens 6 darunter). So rücken die Ligen über viele Saisons nicht zusammen: Reiche kleine Vereine
+  // können Spitzenclubs nicht nach und nach die Leistungsträger wegkaufen.
+  T.CORE = 11; T.CORE_REP = -6; T.STEP_DOWN = 20; T.BUY_ABOVE = 12;
+  T.aiWillSell = function (st, p, buyer, cache) {
+    var from = st.clubs[p.clubId];
+    if (!from || from.userControlled || from.cash < 0) return true;
+    var core = cache && cache[from.id];
+    if (!core) { core = W.squad(st, from.id).slice().sort(function (a, b) { return b.ovr - a.ovr; }).slice(0, T.CORE).map(function (x) { return x.id; }); if (cache) cache[from.id] = core; }
+    if (core.indexOf(p.id) < 0) return true;
+    return buyer.league < from.league || buyer.reputation >= from.reputation + T.CORE_REP;
   };
   T.findAIBuyer = function (st, p, seller) {
     var cands = Object.keys(st.clubs).map(function (k) { return st.clubs[k]; }).filter(function (c) {

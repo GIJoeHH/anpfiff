@@ -1425,7 +1425,7 @@
       var avg = squad.length ? R.avg(squad.slice().sort(function (a, b) { return b.ovr - a.ovr; }).slice(0, 14), function (p) { return p.ovr; }) : 50;
       var target = 40 + c.tier * 38;
       var leagueMean = S.leagueMean(st, c.league);
-      var genMean = (avg * 0.5 + leagueMean * 0.5);
+      var genMean = (avg * 0.7 + leagueMean * 0.3); // Spitzenclubs füllen mit guten Spielern auf – sonst rückt die Liga über die Jahre zusammen
       if (avg < target - 6) genMean += 2;
       var need = { TW: 3, ABW: 7, MIT: 7, STU: 4 };
       Object.keys(need).forEach(function (pos) {
@@ -1440,7 +1440,7 @@
       // Trainerwechsel bei schlechter Saison
       if ((c.lastPos || 9) >= 15 && R.chance(0.5)) { c.coach = W.genCoach(30 + c.tier * 60 + R.randInt(-10, 10), c.league); c.history.push({ season: st.season, type: 'trainer', text: 'Neuer Trainer: ' + c.coach.name }); }
       // Stärke-Tier passt sich der Liga an (KI-Vereine verändern sich)
-      c.tier = R.clamp(c.tier * 0.85 + ({ 1: 0.82, 2: 0.55, 3: 0.35 }[c.league]) * 0.15 + (c.reputation - 50) / 2000, 0.15, 1);
+      c.tier = R.clamp(c.tier * 0.92 + ({ 1: 0.82, 2: 0.55, 3: 0.35 }[c.league]) * 0.08 + (c.reputation - 50) / 2000, 0.15, 1);
     });
 
     st.season++;
