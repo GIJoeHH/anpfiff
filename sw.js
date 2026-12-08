@@ -1,5 +1,5 @@
 /* ANPFIFF! – Service Worker für den Offline-Betrieb (automatisch erzeugt von web/deploy.sh, nicht von Hand ändern) */
-const VERSION = '1366ea8da5';
+const VERSION = '12305d468d';
 const CACHE = 'anpfiff-' + VERSION;
 const MEDIA_CACHE = 'anpfiff-media';
 const CORE = [
@@ -39,6 +39,7 @@ const CORE = [
   './js/mgr_core.js',
   './js/mgr_events.js',
   './js/mgr_nt.js',
+  './js/mgr_private.js',
   './js/numpad.js',
   './js/playercareer.js',
   './js/realty.js',
@@ -47,6 +48,7 @@ const CORE = [
   './js/stadium.js',
   './js/stadium3d.js',
   './js/stadium_model.js',
+  './js/stadium_plus.js',
   './js/touch.js',
   './js/transfers.js',
   './js/ui_art.js',
