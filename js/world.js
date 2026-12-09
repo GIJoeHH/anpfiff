@@ -24,8 +24,13 @@
   // (Ligaschnitt 76/69/64 statt 73/63/57). Für Geldbeträge (Gehalt, Marktwert) wird die Stärke deshalb
   // auf die Skala der Wirtschaftssimulation umgerechnet; die angezeigte Stärke bleibt unverändert.
   W.REAL_SCALE = [1.333, -29.3];
-  W.moneyOvr = function (p) { return p.rs ? W.REAL_SCALE[0] * p.ovr + W.REAL_SCALE[1] : p.ovr; };
-  W.fromMoneyScale = function (st, x) { return st && st.world === 'real' ? (x - W.REAL_SCALE[1]) / W.REAL_SCALE[0] : x; };
+  // Spitze gestreckt (09.12.2026): Echtwerte über 80 liegen weiter auseinander (90 → 94), darunter bleibt alles gleich.
+  // Für Geldbeträge wird die Streckung vorher zurückgerechnet – Gehälter und Marktwerte bleiben dadurch stabil.
+  W.STRETCH = [80, 1.4];
+  W.stretchOvr = function (x) { return x <= W.STRETCH[0] ? x : W.STRETCH[0] + (x - W.STRETCH[0]) * W.STRETCH[1]; };
+  W.unstretchOvr = function (x) { return x <= W.STRETCH[0] ? x : W.STRETCH[0] + (x - W.STRETCH[0]) / W.STRETCH[1]; };
+  W.moneyOvr = function (p) { return p.rs ? W.REAL_SCALE[0] * W.unstretchOvr(p.ovr) + W.REAL_SCALE[1] : p.ovr; };
+  W.fromMoneyScale = function (st, x) { return st && st.world === 'real' ? W.stretchOvr((x - W.REAL_SCALE[1]) / W.REAL_SCALE[0]) : x; };
   W.marketValue = function (p) {
     var v = 200000 * Math.exp((W.moneyOvr(p) - 50) / 6.2);
     var ageF = p.age <= 21 ? 1 + (p.pot - p.ovr) / 30 : p.age <= 27 ? 1 + Math.max(0, p.pot - p.ovr) / 50 : p.age <= 30 ? 0.85 : p.age <= 32 ? 0.55 : 0.3;
@@ -84,6 +89,14 @@
 
   // Eigengewächs nur, solange der Spieler bei seinem Jugendverein spielt (nach Wechsel/Leihe weg, nach Rückkehr wieder da)
   W.isHomegrown = function (p) { return !!(p && p.homegrown && p.clubId && (p.homeClub ? p.homeClub === p.clubId : true)); };
+  // Ältere Spielstände der echten Welt einmalig auf die gestreckte Spitze umstellen
+  W.migrateStretch = function (st) {
+    if (!st || st.world !== 'real' || st.ovrStretch) return; st.ovrStretch = 1;
+    Object.keys(st.players).forEach(function (k) { var p = st.players[k]; if (!p.rs || !p.attr) return;
+      if (p.ovr > W.STRETCH[0]) { var o = Math.min(99, Math.round(W.stretchOvr(p.ovr))); W.fitOverall(p, o); p.ovr = o; }
+      if (p.pot > W.STRETCH[0]) p.pot = Math.max(p.ovr, Math.min(99, Math.round(W.stretchOvr(p.pot))));
+      if (p.pot < p.ovr) p.pot = p.ovr; });
+  };
   W.migrateHomegrown = function (st) { Object.keys(st.players).forEach(function (k) { var p = st.players[k]; if (p.homegrown && !p.homeClub && p.clubId) p.homeClub = p.clubId; }); };
   W.genYouth = function (st, club, quality) {
     // quality 0..4 (Stufe Nachwuchszentrum)
@@ -254,6 +267,7 @@
     } else {
       p.attr = { tec: (c.dribbling + c.ballkontrolle) / 2, pas: c.passspiel * 0.6 + c.kurzpass * 0.4, sho: (c.schuss + c.abschluss) / 2, def: c.verteidigung * 0.6 + c.defensivbewusstsein * 0.4, spd: c.schnelligkeit, sta: c.ausdauer * 0.6 + c.physis * 0.4, gk: gk };
     }
+    ovr = Math.min(99, Math.round(W.stretchOvr(ovr))); // Spitze gestreckt
     W.fitOverall(p, ovr);
     p.ovr = ovr;
   };
@@ -269,6 +283,7 @@
     var potAdd = age <= 18 ? 8 + r1 * 14 : age <= 20 ? 5 + r1 * 11 : age <= 22 ? 3 + r1 * 8 : age <= 24 ? 1 + r1 * 5 : age <= 26 ? r1 * 3 : 0;
     potAdd *= R.clamp((95 - ovr) / 25, 0.3, 1);
     p.pot = R.clamp(Math.round(ovr + potAdd), ovr, Math.max(ovr, 95));
+    p.pot = Math.max(p.ovr, Math.min(99, Math.round(W.stretchOvr(p.pot)))); // Potenzial auf der gestreckten Skala
     p.contract = age <= 22 ? 2 + Math.floor(r2 * 4) : age <= 29 ? 1 + Math.floor(r2 * 4) : age <= 32 ? 1 + Math.floor(r2 * 2) : 1;
     p.wage = Math.max(15000, Math.round(W.fairWage(p) * (0.85 + r3 * 0.3) / 1000) * 1000);
     p.value = W.marketValue(p);
@@ -327,7 +342,7 @@
     };
     var diff = W.diffSettings[st.settings.difficulty];
     var real = opts.world ? opts.world === 'real' && W.hasRealWorld() : W.hasRealWorld();
-    st.world = real ? 'real' : 'fiktiv';
+    st.world = real ? 'real' : 'fiktiv'; if (real) st.ovrStretch = 1; // Werte schon gestreckt importiert
     if (real) W.buildRealWorld(st);
     else {
       D.clubs.forEach(function (row, i) { W.makeClub(st, row, i); });

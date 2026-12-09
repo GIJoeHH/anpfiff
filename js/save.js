@@ -78,6 +78,7 @@
     if (R.stadium) Object.keys(st.clubs).forEach(function (k) { if (st.clubs[k].stadium) R.stadium.migrate(st.clubs[k]); }); // Stadionplan v1 → v2
     if (R.deals) R.deals.ensureAll(st);
     if (R.world.migrateHomegrown) R.world.migrateHomegrown(st); // Eigengewächs an Jugendverein binden
+    if (R.world.migrateStretch) R.world.migrateStretch(st); // echte Welt: Spitze gestreckt (90 → 94)
     if (R.econ && R.econ.ensureBande) Object.keys(st.clubs).forEach(function (k) { R.econ.ensureBande(st, st.clubs[k]); }); // Bandenwerbung: 20 einzelne Banden
     R.rng.seed(st.rngState || st.seed || 1);
     return st;
