@@ -1,5 +1,5 @@
 /* ANPFIFF! – Service Worker für den Offline-Betrieb (automatisch erzeugt von web/deploy.sh, nicht von Hand ändern) */
-const VERSION = '3f81ae5323';
+const VERSION = 'e8d7d93135';
 const CACHE = 'anpfiff-' + VERSION;
 const MEDIA_CACHE = 'anpfiff-media';
 const CORE = [
@@ -101,6 +101,16 @@ const MEDIA = {
   './img/cel/parade2.jpg': 'e183312e41a2',
   './img/cel/parade3.jpg': 'c04ed83639f7',
   './img/cel/pokal1.jpg': '33889a6113d6',
+  './img/designs/S01.jpg': '71ecfb15f9e1',
+  './img/designs/S02.jpg': 'ebd3ff1a2ffb',
+  './img/designs/S03.jpg': '4be8b00d1328',
+  './img/designs/S04.jpg': '8c8983ebc746',
+  './img/designs/S05.jpg': '5cdb83b44b1d',
+  './img/designs/S06.jpg': '439ce9201f38',
+  './img/designs/S07.jpg': '6f2e09fe501c',
+  './img/designs/S08.jpg': '2620a37ff7d9',
+  './img/designs/S09.jpg': 'df9e0aed0b67',
+  './img/designs/S10.jpg': '853a2dc6bcf3',
   './img/events/ev_academy_training_01.avif': '7a4b7c42f99f',
   './img/events/ev_academy_training_01.jpg': 'e12fca512273',
   './img/events/ev_contract_signing_01.avif': '887390a5f90c',
