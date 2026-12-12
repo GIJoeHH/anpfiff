@@ -70,6 +70,7 @@
     var m = {
       club: club.id, name: club.stadiumName || 'Stadion',
       colors: plan.colors && plan.colors.length === 2 ? [hex(plan.colors[0], '#1d4ed8'), hex(plan.colors[1], '#ffffff')] : [hex(club.colors && club.colors[0], '#1d4ed8'), hex(club.colors && club.colors[1], '#ffffff')], // eigene Farben aus dem Neubau-Planer
+      look: SP.lookOf ? SP.lookOf(club, plan) : 'standard',
       sectors: {}, areas: {}, corners: {}, roof: {}, capacity: 0, capacityFull: 0, jobs: (plan.jobs || []).slice(),
       levels: { dach: lv('dach'), licht: lv('licht'), video: lv('video'), hosp: lv('hosp'), technik: lv('technik'), sanitaer: lv('sanitaer'), rasen: lv('rasen') }
     };
@@ -154,7 +155,7 @@
       });
       if (x.tiers.length) {
         var last = x.tiers[x.tiers.length - 1];
-        P.push({ kind: 'back', sec: x.id, area: x.area, line: last.outer, h: last.hOut + (x.roof ? 0 : 1.2), style: m.facade, vipTop: last.type === 'loge' || last.type === 'business' });
+        P.push({ kind: 'back', sec: x.id, area: x.area, line: last.outer, h: last.hOut + (x.roof ? 0 : 1.2), style: m.facade, look: m.look, vipTop: last.type === 'loge' || last.type === 'business' });
         if (x.roof) {
           P.push({ kind: 'roof', sec: x.id, area: x.area, inner: SM.edge(x.id, -G.roofOver), outer: SM.edge(x.id, x.depth + 1), h: m.roofH, led: m.flood.kind === 'roof', modern: m.stage === 'modern' });
         }
