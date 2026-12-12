@@ -414,11 +414,20 @@
     return y;
   };
   Arch.prototype.ribs = function (P, n, top, prof, mat) { if (this.o.noRoof) return; var B = this.B, H = this.H; for (var r = 0; r < n; r++) { var p = P[Math.floor(r * P.length / n)], last = null; for (var q = 0; q <= 9; q++) { var s = 1 - q / 9, pt = [p[0] * s, H + (top - H) * prof(1 - s) + 0.3, p[1] * s]; if (last) beam(B, mat || 'steel', last, pt, 0.45); last = pt; } } };
-  Arch.prototype.barrel = function (a, b, rise, mat, gable) { // Tonnendach entlang der Längsachse, Giebel verglast
+  Arch.prototype.barrel = function (a, b, rise, mat, gable, hole) { // Tonnendach entlang der Längsachse; hole = Schiebeöffnung über dem Spielfeld {x, z}
     if (this.o.noRoof) return; var B = this.B, H = this.H, N = 14, fy = function (z) { return H + rise * Math.sqrt(Math.max(0, 1 - (z / b) * (z / b))); };
-    for (var i = 0; i < N; i++) { var z0 = -b + 2 * b * i / N, z1 = -b + 2 * b * (i + 1) / N; B.quad(mat, [-a, fy(z0), z0], [a, fy(z0), z0], [a, fy(z1), z1], [-a, fy(z1), z1], [[0, 0], [a / 8, 0], [a / 8, 1], [0, 1]]); if (gable) [-a, a].forEach(function (x) { B.quad(gable, [x, H, z0], [x, H, z1], [x, fy(z1), z1], [x, fy(z0), z0], [[z0 / 16, 0], [z1 / 16, 0], [z1 / 16, (fy(z1) - H) / 12], [z0 / 16, (fy(z0) - H) / 12]]); }); }
-    for (var x = -a; x <= a + 0.1; x += a / 5) { var last = null; for (var k = 0; k <= N; k++) { var z = -b + 2 * b * k / N, pt = [x, fy(z) + 0.3, z]; if (last) beam(B, 'steel', last, pt, 0.5); last = pt; } }
+    var xs = hole ? [-a, -hole.x, hole.x, a] : [-a, a];
+    var panel = function (x0, x1, z0, z1, lift) { B.quad(mat, [x0, fy(z0) + lift, z0], [x1, fy(z0) + lift, z0], [x1, fy(z1) + lift, z1], [x0, fy(z1) + lift, z1], [[x0 / 16, 0], [x1 / 16, 0], [x1 / 16, 1], [x0 / 16, 1]]); };
+    for (var i = 0; i < N; i++) {
+      var z0 = -b + 2 * b * i / N, z1 = -b + 2 * b * (i + 1) / N, zm = (z0 + z1) / 2;
+      for (var q = 0; q < xs.length - 1; q++) { var mid = hole && q === 1; if (mid && Math.abs(zm) < hole.z) continue; panel(xs[q], xs[q + 1], z0, z1, 0); }
+      if (hole && Math.abs(zm) < hole.z) [-1, 1].forEach(function (sx) { var w = Math.min(hole.x, a - hole.x * 0.35); panel(sx > 0 ? a - w : -a, sx > 0 ? a : -a + w, z0, z1, 1.4); }); // geparkte Schiebeelemente über den Stirnseiten
+      if (gable) [-a, a].forEach(function (x) { B.quad(gable, [x, H, z0], [x, H, z1], [x, fy(z1), z1], [x, fy(z0), z0], [[z0 / 16, 0], [z1 / 16, 0], [z1 / 16, (fy(z1) - H) / 12], [z0 / 16, (fy(z0) - H) / 12]]); });
+    }
+    for (var x = -a; x <= a + 0.1; x += a / 5) { if (hole && Math.abs(x) < hole.x - 0.1) continue; var last = null; for (var k = 0; k <= N; k++) { var z = -b + 2 * b * k / N, pt = [x, fy(z) + 0.3, z]; if (last) beam(B, 'steel', last, pt, 0.5); last = pt; } }
+    if (hole) [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sz) { beam(B, 'steelDark', [-a, fy(sz * hole.z) + 0.5, sz * hole.z], [a, fy(sz * hole.z) + 0.5, sz * hole.z], 0.6); }); beam(B, 'steelDark', [sx * hole.x, fy(-hole.z) + 0.4, -hole.z], [sx * hole.x, fy(hole.z) + 0.4, hole.z], 0.6); }); // Laufschienen
   };
+
   Arch.prototype.pylon = function (x, z, h, mat, targets, yT) {
     var B = this.B; B.box(mat, x, z, 2.4, 2.4, 0, h, 0, {}); B.box('lamp', x, z, 1.5, 1.5, h, 0.8, 0, {}); this.o.lamps.push([x, h + 1, z, 8]);
     (targets || []).forEach(function (t) { beam(B, 'steel', [x, h - 1.5, z], [t[0], yT, t[1]], 0.32); });
@@ -467,7 +476,7 @@
       A.wall(P, 'stone', A.H - 0.5); A.columns(P, 8.5, A.H + 0.4, 'concrete', 1.6, 1.055); A.roofRing(P, I, A.H + 0.8, A.H + 2.6, A.metal, 1.08); A.band(P.map(function (p) { return [p[0] * 1.08, p[1] * 1.08]; }), A.H + 0.2, 0.6, A.dark);
       A.entrance(b * 1.05, 26, 'stone', 6); },
     S07: function (A) { var a = A.X + 3, b = A.Y + 3, P = shapePts('rect', a, b, 48);
-      A.wall(P, 'darkglass', A.H); A.band(P, A.H * 0.28, 1.2); A.band(P, A.H - 1.2, 0.6); A.barrel(a, b, 15, A.metal, A.metal);
+      A.wall(P, 'darkglass', A.H); A.band(P, A.H * 0.28, 1.2); A.band(P, A.H - 1.2, 0.6); A.barrel(a, b, 15, A.metal, A.metal, A.m.roofClosed ? null : { x: A.rx * 0.9, z: A.rz * 0.92 });
       A.entrance(b, 36, 'darkglass'); },
     S08: function (A) { var a = A.X * 1.1, b = A.Y * 1.12, P = shapePts(2.8, a, b, 64), I = shapePts(2.8, A.rx + 3, A.rz + 3, 64);
       A.wall(P, 'lattice', A.H, 0, 1.1); A.band(P, A.H * 0.33, 1.6); A.wall(P.map(function (p) { return [p[0] * 0.985, p[1] * 0.985]; }), 'curtain', A.H * 0.32); A.roofRing(P, I, A.H + 0.6, A.H + 2.4, A.dark, 1.03);

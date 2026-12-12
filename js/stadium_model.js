@@ -113,6 +113,7 @@
     m.roofH = roofTop ? r1(roofTop + G.roofGap) : 0;
     // Schließbares Dach (Ausbaustufe 4): nur bei umlaufendem Dach; Zustand offen/geschlossen ist rein optisch und wird im Plan gespeichert
     m.retract = !!(dl >= 4 && m.roofH && SM.AREAS.every(function (a) { return m.roof[a] || !m.areas[a].built; }));
+    if (m.look === 'S07' && m.roofH) m.retract = true; // MultiDome: Schiebedach gehört zum Design
     m.roofClosed = !!(m.retract && plan.roofClosed);
     // Gästeblock
     var gs = m.sectors[plan.guest] || null;
